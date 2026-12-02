@@ -1,6 +1,6 @@
 id = "golman.herdr-notify"
 name = "Agent notifications"
-version = "0.2.0"
+version = "0.3.0"
 min_herdr_version = "0.9.5"
 description = "macOS notifications with the conversation title, space, directory and branch; click focuses the agent"
 platforms = ["macos"]
@@ -16,4 +16,8 @@ command = ["/bin/bash", "notify.sh"]
 
 [[events]]
 on = "pane.closed"
+command = ["/bin/bash", "notify.sh"]
+
+[[events]]
+on = "pane.exited"
 command = ["/bin/bash", "notify.sh"]

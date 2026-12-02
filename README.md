@@ -13,8 +13,8 @@ Add click-to-focus
   title, for agents that put it in the terminal title (Claude Code does).
 - Click to focus the agent's pane, even in another space or tab.
 - Silent while the agent's tab is on screen and the terminal is the frontmost app.
-- One notification per pane, removed once out of date (the agent works again, the pane is focused
-  or closed).
+- One notification per pane, removed once out of date (the agent works again, the pane is focused,
+  exits or closes).
 - No burst of notifications from panes restored after a server restart.
 
 A single Bash script, no build step.
@@ -42,8 +42,9 @@ Turn off herdr's own notifications to avoid duplicates (`~/.config/herdr/config.
 delivery = "off"
 ```
 
-macOS asks once to allow notifications from terminal-notifier. The click activates the terminal
-herdr's server was started from, falling back to WezTerm.
+macOS asks once to allow notifications from terminal-notifier. Click activates the terminal
+herdr's server was started from; if herdr runs outside a terminal, set `HERDR_NOTIFY_TERMINAL` to
+the bundle id of the app to bring forward.
 
 ## License
 

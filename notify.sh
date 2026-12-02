@@ -8,7 +8,8 @@
 set -euo pipefail
 
 herdr=${HERDR_BIN_PATH:-herdr}
-terminal=${__CFBundleIdentifier:-com.github.wez.wezterm}
+# The app to activate on click: the terminal herdr's server was started from.
+terminal=${HERDR_NOTIFY_TERMINAL:-${__CFBundleIdentifier:-}}
 event=${HERDR_PLUGIN_EVENT_JSON:-'{}'}
 pane_id=$(jq -r '(.data // .).pane_id // empty' <<<"$event")
 [[ -n $pane_id ]] || exit 0
@@ -27,7 +28,7 @@ clear_notification() {
 
 case ${HERDR_PLUGIN_EVENT:-} in
 	pane.focused) clear_notification; exit 0 ;;
-	pane.closed) clear_notification; rm -f "$state"; exit 0 ;;
+	pane.closed | pane.exited) clear_notification; rm -f "$state"; exit 0 ;;
 esac
 
 status=$(jq -r '(.data // .).agent_status // empty' <<<"$event")
@@ -64,13 +65,28 @@ cwd=$(jq -r '.foreground_cwd // .cwd // ""' <<<"$pane")
 branch=$(git -C "$cwd" branch --show-current 2>/dev/null || true)
 place="$(jq -r '.label' <<<"$workspace") · ${cwd/#$HOME/~}${branch:+ ($branch)}"
 
+# terminal-notifier reads option values as property lists: a value that starts with a bracket or
+# a quote is not decoded, so the notification is dropped without it. Escape the first character.
+escape_leading() {
+	case ${1:0:1} in
+		'[' | '(' | '{' | '<' | '"') printf '\\%s' "$1" ;;
+		*) printf '%s' "$1" ;;
+	esac
+}
+
+# -execute runs through sh with a minimal PATH: use the absolute binary
+herdr_bin=$(command -v "$herdr" 2>/dev/null || printf '%s' "$herdr")
+
 # One notification per pane: a newer one replaces the previous
-terminal-notifier \
-	-title "$agent $what" \
-	-subtitle "$place" \
-	-message "${conversation:-—}" \
-	-group "$group" \
-	-activate "$terminal" \
-	-execute "'$herdr' agent focus '$pane_id'" \
-	>/dev/null
+args=(
+	-title "$(escape_leading "$agent $what")"
+	-subtitle "$(escape_leading "$place")"
+	-message "$(escape_leading "${conversation:-—}")"
+	-group "$group"
+	-execute "'$herdr_bin' agent focus '$pane_id'"
+)
+if [[ -n $terminal ]]; then
+	args+=(-activate "$terminal")
+fi
+terminal-notifier "${args[@]}" >/dev/null
 touch "$state.sent"
