@@ -13,8 +13,8 @@ Add click-to-focus
   title, for agents that put it in the terminal title (Claude Code does).
 - Click to focus the agent's pane, even in another space or tab.
 - Silent while the agent's tab is on screen and the terminal is the frontmost app.
-- One notification per pane, removed once out of date (the agent works again, the pane is focused,
-  exits or closes).
+- One notification per pane, removed once out of date (the agent resumes, the pane is focused, or
+  the pane exits or closes).
 - No burst of notifications from panes restored after a server restart.
 
 A single Bash script, no build step.

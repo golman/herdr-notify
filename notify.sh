@@ -37,10 +37,12 @@ status=$(jq -r '(.data // .).agent_status // empty' <<<"$event")
 # The event has no previous status, so remember each pane's last one. A pane seen for the first
 # time (e.g. restored after a server restart) only seeds it, which keeps restores quiet.
 previous=$(cat "$state" 2>/dev/null || true)
-printf '%s\n' "$status" >"$state"
+tmp=$state.$$
+printf '%s\n' "$status" >"$tmp"
+mv -f "$tmp" "$state"
 
 case $status in
-	done | idle) [[ $previous == working ]] && what="finished" ;;
+	done | idle) [[ $previous == working || $previous == blocked ]] && what="finished" ;;
 	blocked) [[ -n $previous && $previous != blocked ]] && what="needs input" ;;
 esac
 if [[ -z ${what:-} ]]; then
