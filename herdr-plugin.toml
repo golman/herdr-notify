@@ -1,0 +1,19 @@
+id = "golman.herdr-notify"
+name = "Agent notifications"
+version = "0.2.0"
+min_herdr_version = "0.9.5"
+description = "macOS notifications with the conversation title, space, directory and branch; click focuses the agent"
+platforms = ["macos"]
+
+[[events]]
+on = "pane.agent_status_changed"
+command = ["/bin/bash", "notify.sh"]
+
+# Remove the pane's notification once it is out of date
+[[events]]
+on = "pane.focused"
+command = ["/bin/bash", "notify.sh"]
+
+[[events]]
+on = "pane.closed"
+command = ["/bin/bash", "notify.sh"]
