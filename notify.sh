@@ -8,8 +8,21 @@
 set -euo pipefail
 
 herdr=${HERDR_BIN_PATH:-herdr}
-# The app to activate on click: the terminal herdr's server was started from.
-terminal=${HERDR_NOTIFY_TERMINAL:-${__CFBundleIdentifier:-}}
+# The app to activate on click: the terminal of the newest attached herdr client (a `herdr`
+# process other than `herdr server`), else the terminal herdr's server was started from.
+# The server keeps the bundle id of the terminal it was first started in, which may be closed now.
+client_terminal() {
+	local pid env
+	for pid in $(ps -x -o pid=,command= | awk '$2 ~ /(^|\/)herdr$/ && $3 != "server" {print $1}' | sort -rn); do
+		env=$(ps eww -o command= -p "$pid") || continue
+		if [[ $env =~ __CFBundleIdentifier=([^[:space:]]+) ]]; then
+			printf '%s\n' "${BASH_REMATCH[1]}"
+			return 0
+		fi
+	done
+	return 1
+}
+terminal=${HERDR_NOTIFY_TERMINAL:-$(client_terminal || printf '%s' "${__CFBundleIdentifier:-}")}
 event=${HERDR_PLUGIN_EVENT_JSON:-'{}'}
 pane_id=$(jq -r '(.data // .).pane_id // empty' <<<"$event")
 [[ -n $pane_id ]] || exit 0

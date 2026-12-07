@@ -42,9 +42,9 @@ Turn off herdr's own notifications to avoid duplicates (`~/.config/herdr/config.
 delivery = "off"
 ```
 
-macOS asks once to allow notifications from terminal-notifier. Click activates the terminal
-herdr's server was started from; if herdr runs outside a terminal, set `HERDR_NOTIFY_TERMINAL` to
-the bundle id of the app to bring forward.
+macOS asks once to allow notifications from terminal-notifier. Click activates the terminal of the
+attached herdr client (the newest one if several), or else the terminal herdr's server was started
+from; to always bring forward a particular app, set `HERDR_NOTIFY_TERMINAL` to its bundle id.
 
 ## License
 
